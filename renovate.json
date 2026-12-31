@@ -1,5 +1,23 @@
 {
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>komapper/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Nothing is released from this repository, so merge major updates as well when the build passes. A failing build means an incompatibility to look into.",
+      "matchUpdateTypes": ["major"],
+      "automerge": true
+    },
+    {
+      "description": "A new Kotlin version may need a new KSP version, so update them together.",
+      "groupName": "Kotlin and KSP",
+      "matchPackageNames": ["/^org\\.jetbrains\\.kotlin/", "/^com\\.google\\.devtools\\.ksp/"]
+    },
+    {
+      "description": "The JDK is the minimum version that Komapper supports. Raise it by hand.",
+      "matchDatasources": ["java-version"],
+      "enabled": false
+    }
   ]
 }

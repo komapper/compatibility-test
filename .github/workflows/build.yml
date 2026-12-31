@@ -12,14 +12,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  kotlin-1_9:
+  test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        kotlin: [ 1.9.24 ]
-        ksp: [ 1.9.24-1.0.20 ]
-        komapper: [ 1.18.1, 2.2.2 ]
+        include:
+          # The versions in gradle.properties, which Renovate keeps up to date.
+          - name: latest Kotlin
+            args: ''
+          # The minimum versions that the latest Komapper supports. Raise them by hand
+          # when Komapper raises its requirement.
+          - name: minimum Kotlin
+            args: -PkotlinVersion=2.4.0 -PkspVersion=2.3.9
     timeout-minutes: 10
 
     steps:
@@ -29,278 +35,18 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
-          java-version: 11.0.33+100000001
+          # The minimum version that Komapper supports.
+          java-version: 17
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: 6.9.4
 
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=11
+      - name: Build
+        run: ./gradlew build ${{ matrix.args }}
 
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_0:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.0.21 ]
-        ksp: [ 2.0.21-1.0.28 ]
-        komapper: [ 2.0.0, 5.2.1 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 11.0.33+100000001
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: 7.6.6
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=11
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_1_21:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.1.21 ]
-        ksp: [ 2.1.21-2.0.2 ]
-        komapper: [ 5.0.0, 5.7.0 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 11.0.33+100000001
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: 7.6.6
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=11
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_2:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.2.20 ]
-        ksp: [ 2.2.20-2.0.3 ]
-        komapper: [ 5.0.0, 5.7.0 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 11.0.33+100000001
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: 7.6.6
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=11
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_3_0:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.3.0 ]
-        ksp: [ 2.3.9 ]
-        komapper: [ 5.7.0, 6.1.0 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 11.0.33+100000001
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          # Standalone KSP (2.3.0+) needs Gradle 8.2+: the Kotlin DSL in older
-          # Gradle cannot read the KSP plugin jar's Kotlin 2.3 metadata.
-          gradle-version: 8.14.9
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=11
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_3:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.3.21 ]
-        ksp: [ 2.3.9 ]
-        komapper: [ 7.0.0 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 17.0.21+100000002
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          # Standalone KSP (2.3.0+) needs Gradle 8.2+: the Kotlin DSL in older
-          # Gradle cannot read the KSP plugin jar's Kotlin 2.3 metadata.
-          gradle-version: 8.14.9
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=17
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
-          path: ./**/build/reports
-
-  kotlin-2_4:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kotlin: [ 2.4.0 ]
-        ksp: [ 2.3.9 ]
-        komapper: [ 7.0.0 ]
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 17.0.21+100000002
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          # Standalone KSP (2.3.0+) needs Gradle 8.2+: the Kotlin DSL in older
-          # Gradle cannot read the KSP plugin jar's Kotlin 2.3 metadata.
-          gradle-version: 8.14.9
-
-      - name: Assemble and Check
-        run: >
-          gradle
-          assemble
-          check
-          -PkomapperVersion=${{ matrix.komapper }}
-          -PkotlinVersion=${{ matrix.kotlin }}
-          -PkspVersion=${{ matrix.ksp }}
-          -PjvmTargetVersion=17
-
-      - name: Upload reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports-${{ github.job }}-${{ matrix.kotlin }}-${{ matrix.ksp }}-${{ matrix.komapper }}
+          name: reports-${{ strategy.job-index }}
           path: ./**/build/reports
